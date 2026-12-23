@@ -21,6 +21,52 @@ type LoginRecord = {
   };
 };
 
+function formatDevice(userAgent?: string | null) {
+  if (!userAgent) return "Không rõ thiết bị";
+
+  const browser = userAgent.includes("Edg/")
+    ? "Edge"
+    : userAgent.includes("OPR/") || userAgent.includes("Opera")
+      ? "Opera"
+      : userAgent.includes("Firefox/")
+        ? "Firefox"
+        : userAgent.includes("Chrome/") && !userAgent.includes("Edg/")
+          ? "Chrome"
+          : userAgent.includes("Safari/") && !userAgent.includes("Chrome/")
+            ? "Safari"
+            : "Trình duyệt khác";
+
+  const platform = userAgent.includes("Windows")
+    ? "Windows"
+    : userAgent.includes("Android")
+      ? "Android"
+      : userAgent.includes("iPhone") || userAgent.includes("iPad")
+        ? "iOS"
+        : userAgent.includes("Mac OS X")
+          ? "macOS"
+          : userAgent.includes("Linux")
+            ? "Linux"
+            : "Thiết bị khác";
+
+  const deviceType = /Mobi|Android|iPhone|iPad/i.test(userAgent)
+    ? "Điện thoại/máy tính bảng"
+    : "Máy tính";
+
+  let model = "";
+  if (platform === "iOS") {
+    model = userAgent.includes("iPad") ? "iPad" : "iPhone";
+  } else if (platform === "Android") {
+    const modelPart = userAgent
+      .split(";")
+      .find((part) => /Build\//i.test(part));
+    model = modelPart?.replace(/\s+Build\/.*$/i, "").trim() || "Android";
+  } else {
+    model = "Không rõ model";
+  }
+
+  return `${model} · ${browser} · ${deviceType}`;
+}
+
 export default function AdminLoginHistoryPage() {
   const [records, setRecords] = useState<LoginRecord[]>([]);
   const [search, setSearch] = useState("");
@@ -162,7 +208,7 @@ export default function AdminLoginHistoryPage() {
                     </td>
                     <td className="px-5 py-4 font-mono text-xs" style={{ color: "var(--text-primary)" }}><span className="inline-flex items-center gap-1.5"><Globe className="h-3.5 w-3.5 text-orange-500" />{record.ipAddress}</span></td>
                     <td className="px-5 py-4"><span className="inline-flex items-center gap-1.5 rounded-full bg-orange-100 px-2.5 py-1 text-xs font-semibold text-orange-800"><LogIn className="h-3.5 w-3.5" />{record.loginMethod === "GOOGLE" ? "Google" : "Mật khẩu"}</span></td>
-                    <td className="max-w-xs truncate px-5 py-4 text-xs" style={{ color: "var(--text-secondary)" }} title={record.userAgent || "Không rõ thiết bị"}>{record.userAgent || "Không rõ thiết bị"}</td>
+                    <td className="max-w-xs truncate px-5 py-4 text-xs" style={{ color: "var(--text-secondary)" }} title={record.userAgent || "Không rõ thiết bị"}>{formatDevice(record.userAgent)}</td>
                     <td className="whitespace-nowrap px-5 py-4 text-xs" style={{ color: "var(--text-secondary)" }}>{new Date(record.createdAt).toLocaleString("vi-VN")}</td>
                   </tr>
                 ))}
@@ -220,7 +266,7 @@ export default function AdminLoginHistoryPage() {
                         <tr key={record.id} className="border-b last:border-b-0" style={{ borderColor: "var(--border)" }}>
                           <td className="px-3 py-3 font-mono text-xs" style={{ color: "var(--text-primary)" }}>{record.ipAddress}</td>
                           <td className="px-3 py-3 text-xs" style={{ color: "var(--text-primary)" }}>{record.loginMethod === "GOOGLE" ? "Google" : "Mật khẩu"}</td>
-                          <td className="max-w-xs truncate px-3 py-3 text-xs" style={{ color: "var(--text-secondary)" }} title={record.userAgent || "Không rõ thiết bị"}>{record.userAgent || "Không rõ thiết bị"}</td>
+                          <td className="max-w-xs truncate px-3 py-3 text-xs" style={{ color: "var(--text-secondary)" }} title={record.userAgent || "Không rõ thiết bị"}>{formatDevice(record.userAgent)}</td>
                           <td className="whitespace-nowrap px-3 py-3 text-xs" style={{ color: "var(--text-secondary)" }}>{new Date(record.createdAt).toLocaleString("vi-VN")}</td>
                         </tr>
                       ))}
