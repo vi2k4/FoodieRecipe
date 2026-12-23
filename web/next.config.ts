@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 const devDistDir = `.next-${process.env.NEXT_DEV_PORT || "3000"}`;
 
 const nextConfig: NextConfig = {
@@ -15,7 +15,8 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
-        hostname: "foodie-storage-017091937113-ap-southeast-2-an.s3.ap-southeast-2.amazonaws.com",
+        hostname:
+          "foodie-storage-017091937113-ap-southeast-2-an.s3.ap-southeast-2.amazonaws.com",
       },
       {
         protocol: "https",
@@ -43,3 +44,5 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
+initOpenNextCloudflareForDev();

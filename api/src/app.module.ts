@@ -17,7 +17,10 @@ import { S3Module } from './common/storage/s3.module';
 @Module({
   imports: [
     S3Module,
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      ignoreEnvFile: process.env.NODE_ENV === 'production',
+    }),
     PrismaModule,
     AuthModule,
     SocialModule,
